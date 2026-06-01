@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Play, BookOpen, Music, Quote, PlayCircle, Clock } from "lucide-react";
 import Image from "next/image";
@@ -26,6 +26,7 @@ export function LandingPageDesktop({ videos }: LandingPageDesktopProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const [mounted, setMounted] = useState(false);
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     setMounted(true);
@@ -88,9 +89,7 @@ export function LandingPageDesktop({ videos }: LandingPageDesktopProps) {
   useEffect(() => {
     if (!mounted) return;
 
-    const { scrollYProgress } = useScroll();
-
-    const unsubscribe = useMotionValueEvent(scrollYProgress, "change", (latest: number) => {
+    const unsubscribe = scrollYProgress.on("change", (latest: number) => {
       const canvas = canvasRef.current;
       if (!canvas || imagesRef.current.length === 0) return;
 
@@ -108,7 +107,7 @@ export function LandingPageDesktop({ videos }: LandingPageDesktopProps) {
     });
 
     return unsubscribe;
-  }, [mounted]);
+  }, [mounted, scrollYProgress]);
 
   const sectionVariants = {
     hidden: { opacity: 0, y: 50 },
